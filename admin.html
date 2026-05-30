@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة التحكم</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div id="auth-screen" class="auth-screen">
+  <div class="auth-box">
+    <h2>تسجيل دخول المدير</h2>
+    <div class="form-group">
+      <input type="password" id="login-password" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter') login()">
+    </div>
+    <button class="btn btn-primary" onclick="login()">دخول</button>
+    <p id="login-error" style="color:var(--accent);margin-top:12px;text-align:center;display:none"></p>
+  </div>
+</div>
+
+<div id="admin-app" style="display:none">
+  <div class="admin-layout">
+    <nav class="admin-sidebar">
+      <h3>لوحة التحكم</h3>
+      <a href="#" class="active" onclick="showSection('settings')">إعدادات المتجر</a>
+      <a href="#" onclick="showSection('subscriptions')">الاشتراكات</a>
+      <a href="#" onclick="logout()" style="margin-top:auto;border-top:1px solid rgba(255,255,255,0.1);padding-top:20px;">تسجيل خروج</a>
+    </nav>
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <h1 id="page-title">إعدادات المتجر</h1>
+        <a href="/" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.3)" target="_blank">عرض المتجر</a>
+      </div>
+
+      <!-- Settings Section -->
+      <div id="section-settings" class="admin-section">
+        <div class="settings-grid">
+          <div class="card" style="padding:24px">
+            <h3 style="margin-bottom:16px">اسم المتجر</h3>
+            <div class="form-group">
+              <input type="text" id="store-name" placeholder="أدخل اسم المتجر">
+            </div>
+            <button class="btn btn-primary" onclick="saveStoreName()">حفظ الاسم</button>
+          </div>
+          <div class="card" style="padding:24px">
+            <h3 style="margin-bottom:16px">الشعار</h3>
+            <div class="logo-upload-area" id="logo-drop" onclick="document.getElementById('logo-input').click()">
+              <p>اضغط لرفع الشعار</p>
+              <input type="file" id="logo-input" accept="image/*" style="display:none" onchange="handleLogoUpload(event)">
+            </div>
+            <div id="logo-preview-container"></div>
+          </div>
+          <div class="card" style="padding:24px">
+            <h3 style="margin-bottom:16px">ألوان العلامة التجارية</h3>
+            <p style="font-size:13px;color:var(--text-light);margin-bottom:12px">يتم استخراجها تلقائياً من الشعار، أو يمكن ضبطها يدوياً.</p>
+            <div class="form-group">
+              <label>اللون الرئيسي</label>
+              <div class="color-row">
+                <input type="color" id="color-primary" value="#2c3e50" onchange="updateColorPreview()">
+                <span id="color-primary-label">#2c3e50</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>اللون الثانوي</label>
+              <div class="color-row">
+                <input type="color" id="color-secondary" value="#3498db" onchange="updateColorPreview()">
+                <span id="color-secondary-label">#3498db</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>لون التمييز</label>
+              <div class="color-row">
+                <input type="color" id="color-accent" value="#e74c3c" onchange="updateColorPreview()">
+                <span id="color-accent-label">#e74c3c</span>
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="saveColors()">حفظ الألوان</button>
+          </div>
+          <div class="card" style="padding:24px">
+            <h3 style="margin-bottom:16px">رقم واتساب</h3>
+            <p style="font-size:13px;color:var(--text-light);margin-bottom:12px">سيتم توجيه العملاء إلى هذا الرقم مع تفاصيل الطلب.</p>
+            <div class="form-group">
+              <input type="text" id="whatsapp-number" placeholder="مثال: 966501234567">
+            </div>
+            <button class="btn btn-primary" onclick="saveWhatsApp()">حفظ الرقم</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subscriptions Section -->
+      <div id="section-subscriptions" class="admin-section" style="display:none">
+        <div class="section-header">
+          <h2>خطط الاشتراك</h2>
+          <button class="btn btn-primary" onclick="openSubModal()">+ إضافة خطة</button>
+        </div>
+        <div id="sub-list"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Subscription Modal -->
+<div class="modal-overlay" id="sub-modal">
+  <div class="modal">
+    <h2 id="sub-modal-title">إضافة خطة اشتراك</h2>
+    <input type="hidden" id="sub-edit-id">
+    <div class="form-group">
+      <label>اسم الخطة</label>
+      <input type="text" id="sub-name" placeholder="مثال: الباقة الأساسية">
+    </div>
+    <div class="form-group">
+      <label>الوصف</label>
+      <textarea id="sub-desc" placeholder="وصف هذه الخطة"></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>السعر</label>
+        <input type="text" id="sub-price" placeholder="مثال: ٤٩٫٩٠ ر.س">
+      </div>
+      <div class="form-group">
+        <label>الحالة</label>
+        <select id="sub-active">
+          <option value="true">نشط</option>
+          <option value="false">غير نشط</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>الخيارات (خيار واحد في كل سطر)</label>
+      <textarea id="sub-options" placeholder="شهري&#10;سنوي&#10;مميز"></textarea>
+    </div>
+    <div class="form-group">
+      <label>التفاصيل (تفصيل واحد في كل سطر)</label>
+      <textarea id="sub-details" placeholder="ميزة ١&#10;ميزة ٢&#10;ميزة ٣"></textarea>
+    </div>
+    <div class="form-group">
+      <label>الصور</label>
+      <input type="file" id="sub-images-input" accept="image/*" multiple onchange="handleSubImages(event)">
+      <div class="image-list" id="sub-image-list"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeSubModal()">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveSub()">حفظ الخطة</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/admin.js"></script>
+</body>
+</html>
